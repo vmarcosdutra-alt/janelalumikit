@@ -1,0 +1,173 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Criador de Janelas Lumikit</title>
+<meta name="claude:search" content="Ferramenta em português que cria janelas personalizadas para o Lumikit SHOW. A pessoa abre um arquivo .show, escolhe o modelo de janela, os efeitos e as cores, ajusta a prévia e baixa o arquivo .form. Tema escuro, parecido com uma mesa de luz.">
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:#0d0f13;color:#e8eaee;font:15px/1.45 system-ui,sans-serif;padding:16px;color-scheme:dark}
+h1{font-size:26px;margin:0 0 4px;border-bottom:4px solid #ff6a2b;padding-bottom:8px}h2{font-size:18px;margin:0 0 8px}
+section{background:#171a20;border:1px solid #2c323c;border-radius:10px;padding:14px;margin:12px 0}
+button,select,input{font:inherit;background:#1f232b;color:#e8eaee;border:1px solid #3a414d;border-radius:6px;padding:6px 10px;max-width:100%}
+button{cursor:pointer}.main{background:#ff6a2b;color:#111;border-color:#ff6a2b;font-weight:700;font-size:17px;padding:11px 18px}button:disabled{opacity:.4}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}label.c{display:inline-flex;gap:6px;align-items:center}
+small,.mut{color:#9aa3b2}.tbl{overflow:auto}table{border-collapse:collapse;width:100%;font-size:14px}td,th{padding:4px 8px;border-bottom:1px solid #2c323c;text-align:left}
+#stage{overflow:auto;background:#000;border-radius:8px;border:1px solid #2c323c}#cv{position:relative;transform-origin:0 0}
+.sh{position:absolute;border:1px solid #0006}.ct{position:absolute;border:2px solid #777;border-radius:5px;overflow:hidden;font-size:11px;line-height:1.1;text-align:center;display:flex;align-items:center;justify-content:center;cursor:grab;touch-action:none;background:#2a2f38;user-select:none;padding:1px}
+.ct.f{background:repeating-linear-gradient(90deg,#222 0 6px,#2e333d 6px 12px)}.ct.sel{outline:3px solid #fff;z-index:5}.ct span{background:#000a;padding:1px 3px;border-radius:3px}
+#msg{white-space:pre-line}.ok{color:#4cd37b}.bad{color:#ff7b7b}
+#gal{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:12px;margin-top:10px}.ex{border:1px solid #2c323c;border-radius:8px;padding:8px;min-width:0}.ex.big{grid-column:1/-1}.ex button{width:100%;text-align:left;padding:0;background:none;border:0}.ex .box{overflow:auto;max-height:300px;background:#000;border-radius:6px;margin-top:6px}.ex.big .box{max-height:75vh}.ex svg{display:block;width:100%;height:auto}.ex.big svg{min-width:1100px}
+</style></head><body>
+<h1>Criador de Janelas Lumikit</h1>
+<p class="mut">Abra o seu .show, escolha o modelo, confira a prévia e compre o <b>.form</b> com os mesmos grupos do show. O arquivo .show é lido no seu aparelho; os grupos, cores, posições, cenas e funções dele vão para o servidor montar a janela, e o arquivo pronto fica guardado por até 7 dias.</p>
+<section><h2>1. Seu show</h2><input type="file" id="file" accept=".show,text/xml"><p id="info" class="mut">Nenhum show aberto.</p><div class="tbl"><table id="grp"></table></div></section>
+<section id="exs"><h2>Exemplos de janela</h2><p class="mut">Prévia com aparelhos fictícios, só para ver as opções. Toque em um exemplo para ampliar. Com o seu show, os grupos, cores e posições passam a ser os seus.</p><div class="row"><label>Efeitos em <select id="exmode"><option value="f">faders</option><option value="b">botões</option></select></label><label>Estilo <select id="extema"><option value="classico">Clássico</option><option value="grafite">Grafite</option><option value="neon">Neon</option><option value="oceano">Oceano</option><option value="fogo">Fogo</option><option value="claro">Claro</option><option value="funcao">Cor por função</option></select></label><label>Separação <select id="exsep"><option value="faixas">Faixas</option><option value="blocos">Blocos separados</option><option value="molduras">Molduras</option><option value="colunas">Colunas</option></select></label></div><div id="gal"></div></section>
+<section id="pedido" hidden><h2>Seu pedido</h2><p id="estado" role="status"></p><a id="baixar" hidden style="color:#ff6a2b;font-weight:700;font-size:18px">Baixar arquivo</a><p><small>O arquivo fica disponível por 7 dias neste navegador.</small></p></section>
+<div id="rest" hidden>
+<section><h2>2. Modelo da janela</h2><div class="row"><select id="layout" aria-label="Modelo"><option value="mesa">Mesa: um canal por grupo</option><option value="touch">Completa: LEDs, beams e movimento</option><option value="led">Só LEDs</option><option value="beam">Só beams e moving heads</option><option value="cores">Painel de cores</option><option value="move">Movimento e posições</option><option value="festa">Festa: strobo e efeitos</option><option value="cel">Compacta para celular</option><option value="cenas">Cenas salvas no show</option><option value="minhas">Funções prontas do show (F1-F12 e outras janelas)</option></select><label>Efeitos em <select id="mode"><option value="f">faders</option><option value="b">botões</option></select></label><label>Estilo <select id="tema"><option value="classico">Clássico</option><option value="grafite">Grafite</option><option value="neon">Neon</option><option value="oceano">Oceano</option><option value="fogo">Fogo</option><option value="claro">Claro</option><option value="funcao">Cor por função</option></select></label><label>Separação <select id="sep"><option value="faixas">Faixas</option><option value="blocos">Blocos separados</option><option value="molduras">Molduras</option><option value="colunas">Colunas</option></select></label><label>Nome <input id="name" value="MINHA JANELA" maxlength="30"></label></div></section>
+<section><h2>3. Efeitos e controles</h2><div class="row" id="opts"></div><h2 style="margin-top:14px">Cores</h2><div class="row" id="cols"></div>
+<p><button class="main" id="make">Gerar janela</button></p></section>
+<section><h2>4. Prévia</h2><p class="mut">Arraste para mover. Toque em um controle para mudar nome, cor, tamanho ou apagar.</p>
+<div class="row" id="edit" hidden><input id="en" aria-label="Nome"><input type="color" id="ec" aria-label="Cor"><label>Larg. <input type="number" id="ew" style="width:80px"></label><label>Alt. <input type="number" id="eh" style="width:80px"></label><button id="del">Apagar</button></div>
+<div class="row" style="margin:8px 0"><label class="c">Zoom <input type="range" id="zoom" min="30" max="120" value="70"></label></div><div id="stage"><div id="cv"></div></div>
+<p id="msg"></p><div class="row"><button class="main" id="dl" disabled>Comprar esta janela</button><button id="kit" disabled>Comprar kit de janelas</button></div>
+<div id="pag" hidden><h2 style="margin-top:14px">Pagamento por Pix</h2><p id="qual" class="mut"></p><div class="row"><input id="email" type="email" placeholder="Seu e-mail" autocomplete="email"><input id="cpf" inputmode="numeric" placeholder="CPF (só números)" maxlength="14"><button class="main" id="pagar">Gerar Pix</button></div>
+<p><small>O e-mail e o CPF vão para o Mercado Pago para criar a cobrança.</small></p><div id="pix" hidden><img id="qr" alt="QR Code do Pix" style="width:220px;max-width:100%;background:#fff;padding:8px"><p><textarea id="copia" readonly rows="3" style="width:100%" aria-label="Pix copia e cola"></textarea></p><button id="copiar">Copiar código Pix</button></div></div><p id="dlmsg" role="status"></p>
+<p><small>Importe no Lumikit SHOW em uma janela personalizada e, quando ele pedir os grupos, escolha o grupo de mesmo nome. Os efeitos saem em LTP, para cor, dimmer e movimento se sobreporem. Teste cada botão e fader antes do evento: cada aparelho responde de um jeito.</small></p></section>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+let SH=null,W=null,sel=null;
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const bgr=h=>parseInt(h.slice(5,7)+h.slice(3,5)+h.slice(1,3),16);
+const rgb=n=>'#'+[n&255,n>>8&255,n>>16&255].map(v=>v.toString(16).padStart(2,'0')).join('');
+const set=(s,k,v)=>new RegExp('(^|,)'+k+'=').test(s)?s.replace(new RegExp('(^|,)'+k+'=[^,]*'),(m,a)=>a+k+'='+v):s+','+k+'='+v;
+const sets=(s,o)=>Object.entries(o).reduce((a,[k,v])=>set(a,k,v),s);
+
+/* ---------- leitura do show ---------- */
+function parseShow(txt){
+ const x=new DOMParser().parseFromString(txt.replace(/^\uFEFF/,''),'text/xml');
+ if(x.querySelector('parsererror')||x.documentElement.tagName!=='vitalic')throw Error('Este arquivo não parece ser um .show do Lumikit.');
+ const root=x.documentElement,child=t=>[...root.children].find(e=>e.tagName===t);
+ const wg=child('wizardgroupnames');const names=[];for(let i=0;i<20;i++)names.push(wg?.getAttribute('wizardgroup'+i)||'');
+ const devs=[...(child('devices')?.children||[])].filter(d=>+d.getAttribute('StartChannel')>0);
+ const has=(d,k)=>d.getAttribute(k+'Available')==='True';
+ const cap=l=>{const a=k=>l.some(d=>has(d,k)),rgbL=l.some(d=>d.getAttribute('IsRGB')==='true');return{move:a('Pan')&&a('Tilt'),color:rgbL,rgb:rgbL,strobe:a('Strobe'),prisma:a('Prisma')}};
+ const wheel=l=>{const m=new Map();l.forEach(d=>[...d.children].filter(c=>c.tagName==='colori').forEach(w=>[...w.children].forEach(p=>{const id=p.getAttribute('name');if(id&&!m.has(id)){const ui=+p.getAttribute('colori')||0;m.set(id,{id,ui,hex:rgb(ui)})}})));return[...m.values()]};
+ const groups=[];
+ names.forEach((n,i)=>{const l=devs.filter(d=>+d.getAttribute('WizardGroup')===i);if(l.length)groups.push({name:n||'GRUPO '+(i+1),idx:i,devs:l.map(d=>d.getAttribute('name')),...cap(l),wheel:wheel(l)})});
+ const free=devs.filter(d=>{const g=+d.getAttribute('WizardGroup');return!(g>=0&&g<20)});
+ /* sem grupo no show: agrupa por modelo, apontando para os aparelhos pelo nome */
+ const m={};free.forEach(d=>(m[((d.getAttribute('manufacturer')+' '+d.getAttribute('model')).trim()||d.getAttribute('name').replace(/[_\d]+$/,''))]??=[]).push(d));
+ Object.entries(m).forEach(([n,l])=>groups.push({name:n,idx:null,devs:l.map(d=>d.getAttribute('name')),...cap(l),wheel:wheel(l)}));
+ const subs=[...(child('subdimmers')?.children||[])].map((s,i)=>({name:s.getAttribute('name'),code:3+i})).filter(s=>s.name);
+ const pos=[...(child('wizardpositions')?.children||[])].map(p=>p.getAttribute('name')).filter(n=>n&&n!=='* All center');
+ const scenes=[...(child('states')?.children||[])].map(s=>({name:(s.getAttribute('name')||'').trim(),page:+s.getAttribute('stageIndex'),idx:+s.getAttribute('stateIndex'),color:+s.getAttribute('uicolor')||0})).filter(s=>s.name);
+ /* funções já prontas no show: F1..F12 e outras janelas. Scripts ficam de fora porque dependem de código à parte */
+ const mine=[],seen=new Set();let skipped=0;
+ [...root.children].filter(e=>e.tagName==='extraFunctionsMainWindow'||/^freeForm\d+$/.test(e.tagName)).forEach(box=>{const src=box.tagName==='extraFunctionsMainWindow'?'F1-F12':box.getAttribute('freeFormName')||'JANELA';
+  box.querySelectorAll('extraFunction').forEach(e=>{const type=+e.getAttribute('functionType'),name=(e.getAttribute('name')||'').trim();if(!name||type===8)return;if(type===12){skipped++;return}
+   const raw=new XMLSerializer().serializeToString(e);if(seen.has(raw))return;seen.add(raw);mine.push({src,fn:{type,name,color:+e.getAttribute('uicolor')||0,raw}})})});
+ return{names,groups,subs,pos,scenes,mine,skipped,n:devs.length};
+}
+function showInfo(){
+ $('info').textContent=`${SH.n} aparelhos, ${SH.groups.length} grupos, ${SH.pos.length} posições salvas, ${SH.subs.length} sub dimmers.`;
+ $('grp').innerHTML='<tr><th>Usar</th><th>Grupo</th><th>Aparelhos</th><th>Recursos</th></tr>'+SH.groups.map((g,i)=>`<tr><td><input type="checkbox" data-g="${i}" checked></td><td>${esc(g.name)}${g.idx===null?' <small>(sem grupo no show)</small>':''}</td><td>${g.devs.length}</td><td><small>${[g.move&&'movimento',g.rgb&&'cor RGB',g.wheel.length&&g.wheel.length+' cores na roda',g.strobe&&'strobo',g.prisma&&'prisma'].filter(Boolean).join(', ')||'dimmer'}</small></td></tr>`).join('');
+}
+
+const PT={White:'BRANCO',Red:'VERMELHO',Green:'VERDE',Blue:'AZUL',Yellow:'AMARELO',Magenta:'MAGENTA',Cyan:'CIANO',Ambar:'AMBAR',Orange:'LARANJA',Purple:'ROXO','Ambar L':'AMBAR CLARO','Magenta L':'ROSA','Green LL':'VERDE CLARO'};
+/* ---------- opções ---------- */
+const OPTS=[['dim','Faders de dimmer por grupo'],['colors','Cores (LEDs e beams)'],['cfx','Efeitos de cor'],['led','Efeitos de dimmer'],['move','Movimento (círculo, pares)'],['pos','Posições salvas do show'],['strobe','Strobo'],['prisma','Prisma e giro'],['master','Masters, tempo e B.O.']];
+const COLS=[['White','#ffffff'],['Red','#ff0000'],['Green','#00ff00'],['Blue','#0000ff'],['Yellow','#ffff00'],['Magenta','#ff00ff'],['Cyan','#00ffff'],['Ambar','#ffa000'],['Orange','#ff6000']].map(([id,hex],i)=>({id,hex,ui:bgr(hex),on:i<8}));
+$('opts').innerHTML=OPTS.map(([k,t])=>`<label class="c"><input type="checkbox" data-o="${k}" checked>${t}</label>`).join('');
+$('cols').innerHTML=COLS.map((c,i)=>`<label class="c"><input type="checkbox" data-c="${i}" ${c.on?'checked':''}><i style="width:14px;height:14px;border-radius:50%;background:${c.hex}"></i>${PT[c.id]}</label>`).join('');
+
+/* ---------- modelos ---------- */
+function ctx(){
+ const on=s=>[...document.querySelectorAll(s)].filter(e=>e.checked);
+ return{layout:$('layout').value,fad:$('mode').value==='f',tema:$('tema').value,sep:$('sep').value,o:Object.fromEntries([...document.querySelectorAll('[data-o]')].map(e=>[e.dataset.o,e.checked])),gs:on('[data-g]').map(e=>+e.dataset.g),cols:on('[data-c]').map(e=>+e.dataset.c)};
+}
+/* ---------- prévia e edição ---------- */
+function fit(){W.W=Math.max(100,...[...W.it,...W.sh].map(c=>c.l+c.w+4));W.H=Math.max(100,...[...W.it,...W.sh].map(c=>c.t+c.h+4))}
+function draw(){
+ const z=$('zoom').value/100,cv=$('cv');cv.style.cssText=`width:${W.W}px;height:${W.H}px;zoom:${z}`;$('stage').style.maxHeight='75vh';
+ cv.innerHTML=W.sh.map(s=>`<div class="sh" style="left:${s.l}px;top:${s.t}px;width:${s.w}px;height:${s.h}px;background:${rgb(s.c)}"></div>`).join('')+W.it.map((c,i)=>`<div class="ct ${c.k==='f'?'f':''} ${c===sel?'sel':''}" data-i="${i}" title="${esc(c.fn.name)}" style="left:${c.l}px;top:${c.t}px;width:${c.w}px;height:${c.h}px;border-color:${c.fn.color?rgb(c.fn.color):'#888'}"><span>${esc(c.fn.name)}</span></div>`).join('');
+ $('edit').hidden=!sel;if(sel){$('en').value=sel.fn.name;$('ec').value=rgb(sel.fn.color);$('ew').value=sel.w;$('eh').value=sel.h}
+}
+$('cv').addEventListener('pointerdown',e=>{const el=e.target.closest('.ct');if(!el){sel=null;draw();return}
+ sel=W.it[+el.dataset.i];const c=sel,z=$('zoom').value/100,x=e.clientX,y=e.clientY,l=c.l,t=c.t;draw();
+ const mv=ev=>{c.l=Math.max(0,Math.round(l+(ev.clientX-x)/z));c.t=Math.max(0,Math.round(t+(ev.clientY-y)/z));const n=$('cv').querySelector(`[data-i="${W.it.indexOf(c)}"]`);n.style.left=c.l+'px';n.style.top=c.t+'px'};
+ const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);fit();draw()};
+ addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up)});
+$('en').oninput=e=>{sel.fn={...sel.fn,name:e.target.value};draw()};
+$('ec').oninput=e=>{sel.fn={...sel.fn,color:bgr(e.target.value)};draw()};
+$('ew').onchange=e=>{sel.w=Math.max(12,+e.target.value||60);fit();draw()};
+$('eh').onchange=e=>{sel.h=Math.max(12,+e.target.value||60);fit();draw()};
+$('del').onclick=()=>{W.it.splice(W.it.indexOf(sel),1);sel=null;draw();report()};
+$('zoom').oninput=()=>W&&draw();
+function report(){const nb=W.it.filter(c=>c.k==='b').length;$('msg').className='ok';$('msg').textContent=`${nb} botões e ${W.it.length-nb} faders. Grupos: ${SH.names.filter(Boolean).join(', ')||'o show não tem nomes de grupo; os controles apontam para os aparelhos pelo nome'}.`}
+let pedidoPrevia=0;
+$('make').onclick=async()=>{
+ const n=++pedidoPrevia,sel0=ctx();$('dl').disabled=$('kit').disabled=true;$('pag').hidden=true;$('msg').className='mut';$('msg').textContent='Montando a prévia…';
+ try{const w=await api('/api/previa',{show:SH,sel:sel0});if(n!==pedidoPrevia)return;W=w;sel=null;fit();draw();report();
+  if(!W.it.length){const l=sel0.layout;$('msg').className='bad';$('msg').textContent=l==='cenas'?'Este show não tem cenas com nome.':l==='minhas'?'Este show não tem funções prontas para copiar.':l==='move'?'Nenhum moving head ou beam marcado, ou os efeitos de movimento estão desligados.':'Nenhum controle: marque mais efeitos ou outros grupos.'}
+  else if(sel0.layout==='minhas')$('msg').textContent+='\nAs funções copiadas mantêm a prioridade que já tinham no show.'+(SH.skipped?' '+SH.skipped+' função(ões) de script ficaram de fora.':'');
+  $('dl').disabled=!W.it.length;$('kit').disabled=false;
+ }catch(e){if(n!==pedidoPrevia)return;W=null;$('cv').innerHTML='';$('msg').className='bad';$('msg').textContent=e.message}
+};
+$('tema').onchange=$('sep').onchange=$('layout').onchange=$('mode').onchange=()=>{W&&$('make').click()};
+$('dl').disabled=true;
+/* ---------- compra: o arquivo é montado e liberado pelo servidor ---------- */
+const say=(t,bad)=>{$('dlmsg').textContent=t;$('dlmsg').className=bad?'bad':'ok'};
+async function api(path,data){
+ const r=await fetch(path,data?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(data)}:{});
+ const j=await r.json().catch(()=>({}));if(!r.ok)throw Error(j.erro||'Sem resposta do servidor.');return j;
+}
+let tipo='janela',timer=null;
+const reais=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+api('/api/preco').then(p=>{$('dl').textContent='Comprar esta janela: '+reais(p.janela);$('kit').textContent='Comprar kit de janelas: '+reais(p.kit)}).catch(()=>{});
+const escolher=t=>{tipo=t;$('pag').hidden=false;$('pix').hidden=true;$('qual').textContent=t==='kit'?'Kit de janelas (até 5 arquivos .form)':'Esta janela, como está na prévia';say('');$('email').focus()};
+$('dl').onclick=()=>escolher('janela');$('kit').onclick=()=>escolher('kit');
+$('pagar').onclick=async()=>{
+ if(!W)return;$('pagar').disabled=true;say('Gerando o Pix…');
+ try{const p=await api('/api/pedido',{show:SH,sel:ctx(),tipo,nome:$('name').value,email:$('email').value,cpf:$('cpf').value,edits:W.it.map(c=>({id:c.id,l:c.l,t:c.t,w:c.w,h:c.h,name:c.fn.name,color:c.fn.color}))});
+  $('qr').src='data:image/png;base64,'+p.qr;$('copia').value=p.copia;$('pix').hidden=false;say('');
+  try{localStorage.setItem('pedido',p.id)}catch{}
+  acompanhar(p.id);
+ }catch(e){say(e.message,true)}
+ $('pagar').disabled=false;
+};
+$('copiar').onclick=async()=>{try{await navigator.clipboard.writeText($('copia').value);say('Código copiado.')}catch{$('copia').select();say('Selecione e copie o código.')}};
+function acompanhar(id){
+ clearTimeout(timer);$('pedido').hidden=false;$('baixar').hidden=true;$('estado').textContent='Esperando o pagamento. A liberação é automática.';
+ const ver=async()=>{try{const s=await api('/api/pedido?id='+id);
+   if(s.pago){$('estado').textContent='Pagamento confirmado. Extraia o .zip e importe o .form no Lumikit.';$('baixar').href='/api/baixar?id='+id;$('baixar').hidden=false;return}
+   if(s.status==='cancelled'||s.status==='rejected'){$('estado').textContent='Este Pix expirou ou foi recusado. Gere outro.';return}
+  }catch(e){$('estado').textContent=e.message}
+  timer=setTimeout(ver,5000)};
+ ver();
+}
+try{const id=localStorage.getItem('pedido');if(id)acompanhar(id)}catch{}
+
+/* ---------- exemplos (show fictício) ---------- */
+const DEMO=(()=>{const wheel=['White','Red','Yellow','Blue','Green','Magenta','Cyan','Orange'].map((id,i)=>{const h=['#ffffff','#ff0000','#ffff00','#0000ff','#00ff00','#ff00ff','#00ffff','#ff6000'][i];return{id,ui:bgr(h),hex:h}});
+ const g=(name,idx,move,rgbL)=>({name,idx,devs:[],move,color:rgbL,rgb:rgbL,strobe:true,prisma:move,wheel:move?wheel:[]});
+ return{names:['BEAM FUNDO','MOVING CHAO','PAR LED','RIBALTA','BRUT'],groups:[g('BEAM FUNDO',0,true,false),g('MOVING CHAO',1,true,false),g('PAR LED',2,false,true),g('RIBALTA',3,false,true),g('BRUT',4,false,false)],subs:[],pos:['PALCO','PISTA','TETO','CRUZADO'],scenes:['ABERTURA','BALADA','LENTA','BANDA','DJ','REFRAO','PAUSA','FINAL'].map((name,i)=>({name,page:i>>2,idx:i%4,color:[65535,255,16711680,65280][i%4]})),mine:['F1-F12','JANELA ANTIGA'].flatMap(src=>['GERAL','FUMACA','PALCO','PISCA'].map(n=>({src,fn:{type:4,name:n,color:16777215}}))),skipped:0,n:40}})();
+const EXN=[['mesa','Mesa: um canal por grupo'],['touch','Completa: LEDs, beams e movimento'],['led','Só LEDs'],['beam','Só beams e moving heads'],['cores','Painel de cores'],['move','Movimento e posições'],['festa','Festa: strobo e efeitos'],['cel','Compacta para celular'],['cenas','Cenas salvas no show'],['minhas','Funções prontas do seu show']];
+function svg(w){
+ const R=(c,fill,stroke)=>`<rect x="${c.l}" y="${c.t}" width="${c.w}" height="${c.h}" rx="5" fill="${fill}" stroke="${stroke}" stroke-width="2"/>`;
+ return`<svg viewBox="0 0 ${w.W} ${w.H}" role="img" aria-label="Prévia da janela">`+w.sh.map(s=>R(s,rgb(s.c),'none')).join('')+w.it.map(c=>{const col=c.fn.color?rgb(c.fn.color):'#888',x=c.l+c.w/2,words=c.fn.name.split(' '),y=c.t+c.h/2-(words.length-1)*5.5+3;
+  return R(c,'#2a2f38',col)+(c.k==='f'?`<rect x="${x-3}" y="${c.t+8}" width="6" height="${c.h-16}" fill="#111"/><rect x="${c.l+6}" y="${c.t+c.h*.62}" width="${c.w-12}" height="14" rx="3" fill="${col}"/>`:'')+`<text x="${x}" y="${y}" fill="#fff" font-size="10" text-anchor="middle">${words.map((s,i)=>`<tspan x="${x}" dy="${i?11:0}">${esc(s)}</tspan>`).join('')}</text>`}).join('')+'</svg>';
+}
+let vez=0;
+async function gallery(){
+ const n=++vez,sel0={tema:$('extema').value,sep:$('exsep').value,fad:$('exmode').value==='f',o:Object.fromEntries(OPTS.map(([k])=>[k,true])),gs:DEMO.groups.map((_,i)=>i),cols:COLS.map((x,i)=>x.on?i:-1).filter(i=>i>=0)};
+ try{const ws=await Promise.all(EXN.map(([k])=>api('/api/previa',{show:DEMO,sel:{...sel0,layout:k}})));if(n!==vez)return;
+  const big=[...$('gal').children].map(e=>e.classList.contains('big'));
+  $('gal').innerHTML=EXN.map(([k,t],i)=>`<div class="ex${big[i]?' big':''}" data-k="${k}"><button type="button" aria-expanded="${!!big[i]}"><b>${t}</b> <small>${ws[i].it.length} controles · exemplo</small><div class="box">${svg(ws[i])}</div></button></div>`).join('');
+ }catch(e){$('gal').textContent='Não foi possível carregar os exemplos.'}
+}
+$('gal').onclick=e=>{const b=e.target.closest('.ex');if(!b)return;const on=!b.classList.contains('big');b.classList.toggle('big',on);b.firstChild.setAttribute('aria-expanded',on);$('layout').value=b.dataset.k};
+$('exmode').onchange=$('extema').onchange=$('exsep').onchange=()=>{$('mode').value=$('exmode').value;$('tema').value=$('extema').value;$('sep').value=$('exsep').value;gallery()};
+gallery();
+$('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;$('info').className='mut';$('info').textContent='Lendo…';
+ try{SH=parseShow(await f.text());if(!SH.n)throw Error('O show não tem aparelhos com canal DMX.');showInfo();$('rest').hidden=false;$('exs').hidden=true;W=null;sel=null;$('cv').innerHTML='';$('msg').textContent='';$('dl').disabled=true;$('make').click()}
+ catch(err){$('info').className='bad';$('info').textContent=err.message;$('rest').hidden=true;$('exs').hidden=false;$('grp').innerHTML=''}};
+</script></body></html>
