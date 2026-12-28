@@ -1,9 +1,0 @@
-{
-  "name": "janelas-lumikit",
-  "main": "src/worker.js",
-  "compatibility_date": "2026-09-10",
-  "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": ["/api/*"] },
-  "kv_namespaces": [ { "binding": "PEDIDOS", "id": "COLE_AQUI_O_ID" } ],
-  // TROQUE pelos seus preços, em reais
-  "vars": { "PRECO_JANELA": "30.00", "PRECO_KIT": "80.00" }
-}
